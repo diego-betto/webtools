@@ -1,7 +1,7 @@
 # webtools
 
-Piccoli strumenti web di [Diego Betto](https://github.com/diego-betto), sviluppatore JavaScript e TypeScript a Udine.
-Ogni tool vive in una sua cartella e funziona direttamente nel browser.
+Sono [Diego Betto](https://github.com/diego-betto), sviluppatore JavaScript e TypeScript a Udine.
+Qui raccolgo i piccoli strumenti web che costruisco: ognuno vive in una sua cartella e funziona direttamente nel browser.
 
 | Tool | Descrizione |
 | --- | --- |
@@ -15,4 +15,4 @@ Ogni tool vive in una sua cartella e funziona direttamente nel browser.
 
 ## Licenza
 
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it): puoi copiare, modificare e ridistribuire, anche per uso commerciale, citando Diego Betto e indicando le modifiche. Testo completo in [LICENSE](LICENSE).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it): puoi copiare, modificare e ridistribuire, anche per uso commerciale, a patto di citarmi come autore e di indicare le modifiche. Testo completo in [LICENSE](LICENSE).
