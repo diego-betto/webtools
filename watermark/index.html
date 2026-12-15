@@ -1,15 +1,15 @@
- <!doctype html>
+<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-</head>
-<body>
-<title>Watermark per slide</title>
+<title>Watermark per immagini · Diego Betto</title>
+<meta name="description" content="Web app che aggiunge un watermark con nome, cognome ed email alle immagini, direttamente nel browser: scritta visibile, metadati EXIF, firma nascosta nei pixel e firma semi-invisibile, con una scheda per verificarle.">
+<meta name="author" content="Diego Betto">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Strumento che aggiunge un watermark con nome, cognome ed email a immagini da usare in una presentazione 16:9, tutto nel browser. Si caricano le foto, si scrivono i dati e si scaricano le immagini protette con metadati EXIF, firma nascosta steganografica e firma semi-invisibile. Una scheda Verifica legge le firme da un'immagine. Simile a un generatore di filigrane o marcatura immagini.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/toolbar.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--panel:light-dark(#ffffff,#0c3141);--line:light-dark(#b9dbe6,#1d4b5e);--soft:light-dark(#3d5e6b,#9cc3d1);--pink:#ff2e7e;--pinkink:#fff;--ok:light-dark(#0b7a4b,#5fe0a6);--warn:light-dark(#a3420b,#ffb37a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -104,10 +104,25 @@ input[type=range]{accent-color:var(--pink);width:100%;min-height:32px}
 .sample{font-size:13px;color:var(--soft);margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+</head>
+<body>
+
+<header class="dbh">
+  <div class="dbh-in">
+    <a class="dbh-home" href="../"><span class="arr" aria-hidden="true">←</span><b>&gt;_</b> webtools</a>
+    <div class="dbh-me">
+      <span>Diego Betto</span>
+      <a class="dbh-mail" href="mailto:info@diegobetto.com" aria-label="Scrivimi a info@diegobetto.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+        <span class="txt">info@diegobetto.com</span>
+      </a>
+    </div>
+  </div>
+</header>
 
 <header class="band top">
   <div class="wrap">
-    <h1>Watermark per slide</h1>
+    <h1>Watermark per immagini</h1>
     <p>Carica le foto, scrivi nome ed email: la pagina crea la scritta, porta le immagini in formato 16:9 e aggiunge le firme invisibili. Tutto avviene nel tuo browser, nessuna immagine viene inviata altrove.</p>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" id="tabP" aria-selected="true">Proteggi immagini</button>
@@ -154,7 +169,7 @@ input[type=range]{accent-color:var(--pink);width:100%;min-height:32px}
       </fieldset>
 
       <fieldset>
-        <legend>Formato slide</legend>
+        <legend>Formato di uscita</legend>
         <div class="two">
           <label class="f">Risoluzione<select id="res"><option value="fhd">16:9 · 1920 × 1080</option><option value="4k">16:9 · 3840 × 2160</option><option value="orig">Come l'originale</option></select></label>
           <label class="f">Se la foto non è 16:9<select id="fit"><option value="blur">Sfondo sfocato</option><option value="cover">Ritaglia</option><option value="black">Bande nere</option></select></label>
@@ -398,14 +413,14 @@ function exifFor(o,uid,payload,now){
   const desc=['Immagine protetta',who&&`di ${who}`,o.nt].filter(Boolean).join(' · ');
   const dt=`${now.getFullYear()}:${pad2(now.getMonth()+1)}:${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
   const copy=`© ${now.getFullYear()} ${who}`.trim();
-  return tiff([[0x010E,A(desc)],[0x0131,A('Watermark per slide')],[0x0132,A(dt)],[0x013B,A(who)],[0x8298,A(copy)],[0x8769,null],[0x9C9B,U(desc)],[0x9C9C,U(payload)],[0x9C9D,U(who)]],
+  return tiff([[0x010E,A(desc)],[0x0131,A('Watermark per immagini')],[0x0132,A(dt)],[0x013B,A(who)],[0x8298,A(copy)],[0x8769,null],[0x9C9B,U(desc)],[0x9C9C,U(payload)],[0x9C9D,U(who)]],
               [[0x9286,{t:7,b:cat(latin('ASCII\0\0\0'),enc.encode(payload))}],[0xA420,A(uid)]]);
 }
 const chunk=(t,d)=>{const td=cat(latin(t),d);return cat(u32(d.length),td,u32(crc32(td)))};
 const itxt=(k,v)=>chunk('iTXt',cat(latin(k),new Uint8Array(5),enc.encode(v)));
 function pngMeta(u,o,uid,payload,now,tf){
   const who=[nameOf(o),o.em&&`<${o.em}>`].filter(Boolean).join(' ');
-  const add=[chunk('eXIf',tf),itxt('Author',who),itxt('Copyright',`© ${now.getFullYear()} ${who}`),itxt('Description',['Immagine protetta',o.nt].filter(Boolean).join(' · ')),itxt('Comment',payload),itxt('Software','Watermark per slide')];
+  const add=[chunk('eXIf',tf),itxt('Author',who),itxt('Copyright',`© ${now.getFullYear()} ${who}`),itxt('Description',['Immagine protetta',o.nt].filter(Boolean).join(' · ')),itxt('Comment',payload),itxt('Software','Watermark per immagini')];
   return cat(u.subarray(0,33),...add,u.subarray(33));
 }
 function jpgMeta(u,tf,payload){

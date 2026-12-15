@@ -1,0 +1,16 @@
+/* Barra comune in cima a ogni web app di webtools */
+.dbh{--dbh-bg:light-dark(#ffffff,#0c2e3d);--dbh-ink:light-dark(#06222e,#e3f3f8);--dbh-soft:light-dark(#46636f,#93b9c7);--dbh-line:light-dark(#c4e0e9,#1b4557);--dbh-pink:#ff2e7e;
+  color-scheme:light dark;background:var(--dbh-bg);border-bottom:1.5px solid var(--dbh-line);font:500 14px/1.2 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--dbh-ink)}
+.dbh-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;
+  padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dbh a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:8px}
+.dbh a:hover{color:var(--dbh-pink)}
+.dbh a:focus-visible{outline:3px solid var(--dbh-pink);outline-offset:2px}
+.dbh-home b{color:var(--dbh-pink);font-weight:700}
+.dbh-home .arr{color:var(--dbh-soft);transition:transform .15s}
+.dbh-home:hover .arr{transform:translateX(-3px)}
+.dbh-me{display:flex;align-items:center;gap:14px}
+.dbh-me span{color:var(--dbh-soft)}
+.dbh-mail svg{width:18px;height:18px;flex:none}
+@media(max-width:560px){.dbh-mail .txt{display:none}.dbh-me{gap:8px}}
+@media(prefers-reduced-motion:reduce){.dbh-home .arr{transition:none}}

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Diego Betto","jobTitle":"Sviluppatore JavaScript e TypeScript","address":{"@type":"PostalAddress","addressLocality":"Udine","addressCountry":"IT"},"knowsAbout":["JavaScript","TypeScript","WordPress","PHP","Linux"],"sameAs":["https://github.com/diego-betto"]}
+{"@context":"https://schema.org","@type":"Person","name":"Diego Betto","jobTitle":"Sviluppatore JavaScript e TypeScript","address":{"@type":"PostalAddress","addressLocality":"Udine","addressCountry":"IT"},"knowsAbout":["JavaScript","TypeScript","WordPress","PHP","Linux"],"email":"mailto:info@diegobetto.com","sameAs":["https://github.com/diego-betto"]}
 </script>
 <style>
 :root{
@@ -76,7 +76,7 @@ h1 .dot{color:var(--pink)}
 @keyframes blink{50%{opacity:0}}
 
 /* ---------- tools ---------- */
-.tools{padding-block:20px 80px}
+.tools{padding-block:20px 64px}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:22px;border-bottom:2px solid var(--line);padding-bottom:12px}
 h2{font-family:var(--head);font-size:clamp(26px,3.4vw,36px);margin:0}
 h2 .mono{font-size:.55em;color:var(--teal);font-weight:400;display:block;margin-bottom:4px}
@@ -95,6 +95,19 @@ a.tool:hover .go{transform:translateX(4px);color:var(--pink)}
 .tool.soon{border-style:dashed;background:transparent}
 .tool.soon .ico{background:transparent;border:1.5px dashed var(--line);color:var(--soft)}
 
+/* ---------- contatti ---------- */
+.contact{padding-bottom:80px}
+.ccard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;background:#06222e;color:#e3f3f8;border-radius:20px;padding:clamp(24px,4vw,44px)}
+@media(max-width:760px){.ccard{grid-template-columns:minmax(0,1fr)}}
+.ccard .hi{color:#3ee0d0}
+.ccard h2{color:#fff}
+.ccard p{margin:10px 0 0;color:#93b9c7}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.clist a{display:flex;align-items:center;gap:14px;text-decoration:none;padding:14px 16px;border-radius:12px;background:#0c3141;border:1.5px solid #1b4557;font-family:var(--mono);font-size:15px;overflow-wrap:anywhere;transition:border-color .15s,transform .15s}
+.clist a:hover,.clist a:focus-visible{border-color:var(--pink);transform:translateX(4px);outline:none}
+.clist svg{width:22px;height:22px;flex:none;color:var(--pink)}
+.clist small{display:block;font-size:11px;color:#7fa9b8;text-transform:uppercase;letter-spacing:.08em}
+
 /* ---------- footer ---------- */
 footer{border-top:2px solid var(--line);padding-block:26px 40px;font-family:var(--mono);font-size:13px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
@@ -108,6 +121,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <a class="logo" href="./"><b>&gt;_</b> webtools</a>
   <nav>
     <a href="#tool">tool</a>
+    <a href="#contatti">contatti</a>
     <a href="https://github.com/diego-betto" rel="me">github</a>
   </nav>
 </header>
@@ -124,6 +138,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       </ul>
       <div class="cta">
         <a class="btn main" href="#tool">Vedi i tool <span aria-hidden="true">↓</span></a>
+        <a class="btn ghost" href="mailto:info@diegobetto.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Scrivimi</a>
         <a class="btn ghost" href="https://github.com/diego-betto" rel="me">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
           GitHub
@@ -158,9 +173,9 @@ diego-betto
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/><path d="M14.5 9.2c.6-.9 1.6-.9 2.2 0"/><path d="M7 7.6 17 17" stroke-dasharray="1.5 2.2" opacity=".55"/></svg>
           </span>
           <div>
-            <h3>Watermark per slide <span class="go" aria-hidden="true">→</span></h3>
-            <p>Firma le immagini con nome ed email e le porta in 16:9 per le presentazioni. Aggiunge anche firme invisibili e permette di verificarle.</p>
-            <span class="tags"><span>immagini</span><span>16:9</span><span>steganografia</span><span>100% nel browser</span></span>
+            <h3>Watermark per immagini <span class="go" aria-hidden="true">→</span></h3>
+            <p>Firma le immagini con nome ed email: scritta visibile, metadati e firme invisibili, con una scheda per verificarle. Se serve le porta anche in 16:9.</p>
+            <span class="tags"><span>immagini</span><span>steganografia</span><span>EXIF</span><span>100% nel browser</span></span>
           </div>
         </a>
       </li>
@@ -179,11 +194,25 @@ diego-betto
 
     </ul>
   </section>
+
+  <section class="wrap contact" id="contatti" aria-labelledby="t-contatti">
+    <div class="ccard">
+      <div>
+        <p class="hi">// contatti</p>
+        <h2 id="t-contatti">Hai un'idea, un progetto o una domanda?</h2>
+        <p>Scrivimi, rispondo volentieri.</p>
+      </div>
+      <ul class="clist">
+        <li><a href="mailto:info@diegobetto.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span><small>email</small>info@diegobetto.com</span></a></li>
+        <li><a href="https://github.com/diego-betto" rel="me"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span><small>github</small>diego-betto</span></a></li>
+      </ul>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© <span id="y">2026</span> Diego Betto · Udine · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">CC BY 4.0</a></span>
+    <span>© <span id="y">2026</span> Diego Betto · Udine · <a href="mailto:info@diegobetto.com">info@diegobetto.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">CC BY 4.0</a></span>
     <span>fatto a mano, con <span style="color:var(--pink)">♥</span> e troppo caffè</span>
   </div>
 </footer>
