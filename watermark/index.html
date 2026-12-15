@@ -1,1 +1,547 @@
- 
+ <!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Watermark per slide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Strumento che aggiunge un watermark con nome, cognome ed email a immagini da usare in una presentazione 16:9, tutto nel browser. Si caricano le foto, si scrivono i dati e si scaricano le immagini protette con metadati EXIF, firma nascosta steganografica e firma semi-invisibile. Una scheda Verifica legge le firme da un'immagine. Simile a un generatore di filigrane o marcatura immagini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--panel:light-dark(#ffffff,#0c3141);--line:light-dark(#b9dbe6,#1d4b5e);--soft:light-dark(#3d5e6b,#9cc3d1);--pink:#ff2e7e;--pinkink:#fff;--ok:light-dark(#0b7a4b,#5fe0a6);--warn:light-dark(#a3420b,#ffb37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px}
+h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.top{padding-bottom:0}
+.top p{max-width:62ch;color:var(--soft);margin:12px 0 22px;font-size:17px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line)}
+.tabs button{font:600 16px Inter,sans-serif;background:none;border:0;color:var(--soft);padding:12px 16px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px}
+@media(max-width:900px){.stage{position:static}}
+.pvbox{background:repeating-conic-gradient(light-dark(#c9e4ee,#0a2a38) 0 25%,transparent 0 50%) 0 0/22px 22px;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(6,34,46,.5);position:relative;outline:3px dashed transparent;outline-offset:4px;transition:outline-color .15s}
+.pvbox.drag{outline-color:var(--pink)}
+#pv{display:block;width:100%;height:auto}
+.tag{position:absolute;left:12px;top:12px;background:rgba(6,34,46,.8);color:#fff;font-size:13px;padding:4px 10px;border-radius:99px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 6px}
+.th{flex:none;width:112px;position:relative;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:var(--panel);padding:0}
+.th[aria-current=true]{border-color:var(--pink)}
+.th img{display:block;width:100%;height:63px;object-fit:cover}
+.th span{display:block;font-size:12px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-align:left}
+.th .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:rgba(6,34,46,.8);color:#fff;font-size:15px;line-height:26px;text-align:center}
+.add{flex:none;width:112px;min-height:86px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:600;color:var(--soft);cursor:pointer;padding:6px}
+.add:hover,.add:focus-within{border-color:var(--pink);color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.panel{background:var(--panel);border-radius:14px;padding:22px;display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{font:700 17px "Space Grotesk",Inter,sans-serif;margin-bottom:10px;padding:0}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=text],input[type=email],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within,.add:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:4px;gap:4px}
+.seg label{flex:1 1 auto;text-align:center;font-size:14px;font-weight:600;padding:9px 10px;border-radius:7px;cursor:pointer;min-height:40px;display:grid;place-items:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.rng{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.rng output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--pink);width:100%;min-height:32px}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pink)}
+.chk b{display:block;font-size:15px}
+.chk small{color:var(--soft);font-size:13px;line-height:1.4;display:block}
+.chk:has(input:disabled){opacity:.5}
+.btn{font:700 16px Inter,sans-serif;border:0;border-radius:10px;padding:14px 20px;min-height:48px;cursor:pointer;background:var(--pink);color:var(--pinkink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{padding:8px 14px;min-height:44px;font-size:14px}
+.note{font-size:13px;color:var(--soft);margin:0}
+#status{min-height:1.5em;font-weight:600;margin:0}
+.out{margin-top:36px}
+.outhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.outhead div{display:flex;flex-wrap:wrap;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--panel);border-radius:12px;overflow:hidden;display:grid}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.card .b{padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.card .nm{font-weight:700;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.layers{display:grid;gap:2px;margin-top:8px}
+.layer{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,10em);gap:20px;padding:16px 0;border-top:1.5px solid var(--line);align-items:baseline}
+.layer h3{margin:0}
+.layer p{margin:0}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pink)}
+.layer small{display:block;font-size:12px;color:var(--soft);margin-top:4px}
+@media(max-width:700px){.layer{grid-template-columns:minmax(0,1fr);gap:6px}}
+.ppt{background:var(--ink);color:var(--bg);border-radius:14px;padding:22px;margin-top:28px}
+.ppt h3{color:var(--bg)}
+.ppt ol{margin:0;padding-left:1.3em}
+.ppt li{margin:4px 0}
+.ver{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+@media(max-width:900px){.ver{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2.5px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;display:grid;gap:12px;place-items:center;background:var(--panel);cursor:pointer}
+.drop.drag,.drop:focus-within{border-color:var(--pink)}
+.verdict{border-radius:12px;padding:16px 18px;background:var(--panel);border-left:6px solid var(--line)}
+.verdict.found{border-color:var(--ok)}
+.kv{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.kv td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top;overflow-wrap:anywhere}
+.kv td:first-child{color:var(--soft);width:38%}
+.sc{overflow-x:auto}
+#rvbox{max-height:560px;overflow:auto;border-radius:10px;background:#808080}#rv{display:block;max-width:none}
+.sample{font-size:13px;color:var(--soft);margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Watermark per slide</h1>
+    <p>Carica le foto, scrivi nome ed email: la pagina crea la scritta, porta le immagini in formato 16:9 e aggiunge le firme invisibili. Tutto avviene nel tuo browser, nessuna immagine viene inviata altrove.</p>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabP" aria-selected="true">Proteggi immagini</button>
+      <button type="button" role="tab" id="tabV" aria-selected="false">Verifica un'immagine</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="vP" class="band"><div class="wrap">
+  <div class="grid">
+    <div class="stage">
+      <div class="pvbox" id="pvbox"><canvas id="pv" width="1920" height="1080" aria-label="Anteprima dell'immagine con watermark"></canvas><span class="tag" id="pvtag">Anteprima</span></div>
+      <div class="strip" id="strip"></div>
+      <p class="hint">Trascina qui le foto oppure usa «Aggiungi». Formati: JPG, PNG, WebP.</p>
+    </div>
+
+    <form class="panel" id="form" autocomplete="on">
+      <fieldset>
+        <legend>Chi firma</legend>
+        <div class="two">
+          <label class="f">Nome<input type="text" id="fn" maxlength="60" value="Giulia"></label>
+          <label class="f">Cognome<input type="text" id="ln" maxlength="60" value="Rossi"></label>
+        </div>
+        <label class="f">Email<input type="email" id="em" maxlength="100" value="giulia.rossi@example.com"></label>
+        <label class="f">Testo aggiuntivo (facoltativo)<input type="text" id="nt" maxlength="80" placeholder="es. Riservato, vietata la diffusione"></label>
+        <p class="sample" id="samplenote">Dati e foto di esempio: sostituiscili con i tuoi.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Aspetto della scritta</legend>
+        <div class="seg" role="radiogroup" aria-label="Disposizione">
+          <label><input type="radio" name="mode" id="m-tile" value="tile" checked>Mosaico</label>
+          <label><input type="radio" name="mode" id="m-center" value="center">Al centro</label>
+          <label><input type="radio" name="mode" id="m-corner" value="corner">In angolo</label>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Colore">
+          <label><input type="radio" name="col" id="c-auto" value="auto" checked>Automatico</label>
+          <label><input type="radio" name="col" id="c-w" value="w">Bianco</label>
+          <label><input type="radio" name="col" id="c-b" value="b">Nero</label>
+        </div>
+        <label class="rng">Trasparenza<input type="range" id="op" min="5" max="90" value="35"><output id="opv">35%</output></label>
+        <label class="rng">Dimensione<input type="range" id="sz" min="50" max="200" value="100"><output id="szv">100%</output></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Formato slide</legend>
+        <div class="two">
+          <label class="f">Risoluzione<select id="res"><option value="fhd">16:9 · 1920 × 1080</option><option value="4k">16:9 · 3840 × 2160</option><option value="orig">Come l'originale</option></select></label>
+          <label class="f">Se la foto non è 16:9<select id="fit"><option value="blur">Sfondo sfocato</option><option value="cover">Ritaglia</option><option value="black">Bande nere</option></select></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Protezione invisibile</legend>
+        <div class="seg" role="radiogroup" aria-label="Formato file">
+          <label><input type="radio" name="fmt" id="f-png" value="png" checked>PNG · protezione completa</label>
+          <label><input type="radio" name="fmt" id="f-jpg" value="jpg">JPG · file più leggero</label>
+        </div>
+        <label class="chk"><input type="checkbox" id="micro" checked><span><b>Firma semi-invisibile</b><small>ID ed email in testo minuscolo quasi trasparente su tutta l'immagine. Resiste a compressione e spesso agli screenshot.</small></span></label>
+        <label class="chk"><input type="checkbox" id="lsb" checked><span><b>Firma nascosta nei pixel</b><small>Steganografia: i dati sono scritti nei bit meno significativi. Invisibile, solo con PNG.</small></span></label>
+        <label class="chk"><input type="checkbox" id="exif" checked><span><b>Metadati EXIF</b><small>Autore, copyright, ID e data dentro il file. Visibili in Proprietà › Dettagli su Windows.</small></span></label>
+      </fieldset>
+
+      <button class="btn" id="go" type="submit">Crea immagini protette</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="out" id="out" hidden>
+    <div class="outhead">
+      <h2 style="margin:0">Immagini pronte</h2>
+      <div><button class="btn sm" id="zip" type="button">Scarica tutto (.zip)</button><button class="btn sm ghost" id="csv" type="button">Registro ID (.csv)</button></div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div></section>
+
+<section id="vV" class="band" hidden><div class="wrap">
+  <div class="ver">
+    <div>
+      <label class="drop" id="drop2">
+        <h3 style="margin:0">Trascina qui un'immagine da controllare</h3>
+        <span class="note">Leggo metadati, firma nascosta nei pixel e faccio emergere la firma semi-invisibile.</span>
+        <span class="btn sm ghost">Scegli file</span>
+        <input type="file" id="fi2" accept="image/*" hidden>
+      </label>
+    </div>
+    <div id="vres"><p class="note">Nessuna immagine caricata.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Quattro livelli, ognuno con un punto debole diverso</h2>
+  <div class="layers" id="layers"></div>
+  <div class="ppt">
+    <h3>Perché le firme restino nella presentazione</h3>
+    <ol>
+      <li>Inserisci le immagini da <b>Inserisci › Immagini › Questo dispositivo</b>, non con copia e incolla.</li>
+      <li>In PowerPoint attiva <b>File › Opzioni › Avanzate › Non comprimere le immagini nel file</b>: la compressione cancella la firma nei pixel.</li>
+      <li>Non usare «Comprimi immagini» né ritagliare dentro PowerPoint dopo l'inserimento.</li>
+      <li>Conserva il registro ID: se un'immagine circola, la scheda Verifica ti dice a chi era stata data.</li>
+    </ol>
+  </div>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const st={files:[],sel:0,res:[]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- layers explainer ---------- */
+const L=[
+ ['Scritta visibile','Scoraggia la copia e dice subito di chi è l\'immagine. Si può ritagliare o ritoccare con programmi di grafica.',70],
+ ['Firma semi-invisibile','ID ed email ripetuti ovunque a bassissimo contrasto. Sopravvive a JPG, ridimensionamenti leggeri e spesso agli screenshot.',55],
+ ['Metadati EXIF','Autore, copyright e ID nel file. Spariscono quando l\'immagine passa da social, chat o copia e incolla.',25],
+ ['Firma nei pixel (PNG)','Steganografia invisibile con tutti i dati. Si perde con qualsiasi ricompressione o ridimensionamento.',20]];
+$('#layers').innerHTML=L.map(([t,d,r])=>`<div class="layer"><h3>${t}</h3><p>${d}</p><div><div class="meter"><i style="width:${r}%"></i></div><small>Resistenza indicativa</small></div></div>`).join('');
+
+/* ---------- options ---------- */
+const IDS=['fn','ln','em','nt','op','sz','res','fit','micro','lsb','exif'],RAD=['mode','col','fmt'];
+try{const s=JSON.parse(localStorage.getItem('wm-opts')||'null');if(s){for(const k of IDS){const e=$('#'+k);if(e&&k in s){if(e.type==='checkbox')e.checked=s[k];else e.value=s[k]}}for(const r of RAD){const e=document.querySelector(`[name=${r}][value="${s[r]}"]`);if(e)e.checked=true}}}catch(e){}
+function opts(){
+  const v=n=>document.querySelector(`[name=${n}]:checked`).value;
+  const t=id=>$('#'+id).value.trim().replace(/;/g,',');
+  return {fn:t('fn'),ln:t('ln'),em:t('em'),nt:t('nt'),mode:v('mode'),col:v('col'),fmt:v('fmt'),op:+$('#op').value/100,sz:+$('#sz').value/100,res:$('#res').value,fit:$('#fit').value,micro:$('#micro').checked,lsb:$('#lsb').checked,exif:$('#exif').checked};
+}
+function saveOpts(){const o=opts();try{localStorage.setItem('wm-opts',JSON.stringify(o))}catch(e){}}
+const nameOf=o=>[o.fn,o.ln].filter(Boolean).join(' ');
+
+/* ---------- drawing ---------- */
+function dims(o,src){const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;if(o.res==='orig')return[w,h];return o.res==='4k'?[3840,2160]:[1920,1080]}
+function render(src,o,id){
+  const [W,H]=dims(o,src),sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  const draw=s=>{const w=sw*s,h=sh*s;x.drawImage(src,(W-w)/2,(H-h)/2,w,h)};
+  x.fillStyle=o.fit==='black'&&o.res!=='orig'?'#000':'#fff';x.fillRect(0,0,W,H);
+  if(o.res==='orig'){x.drawImage(src,0,0,W,H)}
+  else if(o.fit==='cover'){draw(Math.max(W/sw,H/sh))}
+  else{
+    if(o.fit==='blur'){x.fillStyle='#000';x.fillRect(0,0,W,H);x.save();x.filter=`blur(${Math.round(W/45)}px) brightness(.75)`;draw(Math.max(W/sw,H/sh)*1.12);x.restore()}
+    draw(Math.min(W/sw,H/sh));
+  }
+  if(o.micro)micro(x,W,H,o,id);
+  mark(x,W,H,o);
+  return c;
+}
+function micro(x,W,H,o,id){
+  const fs=Math.max(9,11*W/1920),t=`${id} ${o.em||nameOf(o)}   `,D=Math.hypot(W,H);
+  x.save();x.font=`${fs}px ui-monospace,Menlo,Consolas,monospace`;x.textBaseline='middle';
+  const tw=x.measureText(t).width;x.translate(W/2,H/2);x.rotate(Math.PI/9);
+  let r=0;for(let y=-D/2;y<D/2;y+=fs*2.2,r++){x.fillStyle=r%2?'rgba(0,0,0,.055)':'rgba(255,255,255,.055)';for(let px=-D/2-(r%3)*tw/3;px<D/2;px+=tw)x.fillText(t,px,y)}
+  x.restore();
+}
+function mark(x,W,H,o){
+  const k=W/1920*o.sz,name=nameOf(o),parts=[name,o.em,o.nt].filter(Boolean);
+  if(!parts.length)return;
+  x.save();x.globalAlpha=o.op;x.textBaseline='middle';x.textAlign='center';x.lineJoin='round';
+  const paint=(t,px,py,fs)=>{if(o.col==='auto'){x.lineWidth=Math.max(1,fs*.09);x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(t,px,py);x.fillStyle='#fff'}else x.fillStyle=o.col==='w'?'#fff':'#000';x.fillText(t,px,py)};
+  if(o.mode==='tile'){
+    const fs=30*k,t=parts.join('    ·    '),D=Math.hypot(W,H);
+    x.font=`600 ${fs}px Inter,system-ui,sans-serif`;const tw=x.measureText(t).width+fs*4;
+    x.translate(W/2,H/2);x.rotate(-Math.PI/7);
+    let r=0;for(let y=-D/2;y<D/2+fs;y+=fs*4.4,r++)for(let px=-D/2-(r%2?tw/2:0);px<D/2+tw;px+=tw)paint(t,px,y,fs);
+  }else if(o.mode==='center'){
+    x.translate(W/2,H/2);x.rotate(-Math.atan2(H,W)*.55);
+    const head=parts[0],rest=parts.slice(1);let fs=120*k;
+    x.font=`700 ${fs}px "Space Grotesk",Inter,sans-serif`;let w=x.measureText(head).width;
+    if(w>W*.8){fs*=W*.8/w;x.font=`700 ${fs}px "Space Grotesk",Inter,sans-serif`}
+    const fs2=Math.max(fs*.36,14*k),h=fs+rest.length*fs2*1.45;let y=-h/2+fs/2;
+    paint(head,0,y,fs);y+=fs/2+fs2*.95;
+    x.font=`600 ${fs2}px Inter,sans-serif`;for(const t of rest){paint(t,0,y,fs2);y+=fs2*1.45}
+  }else{
+    const fs=26*k,pad=fs*.8,lh=fs*1.4;x.textAlign='left';
+    const fnt=i=>`${i?600:700} ${i?fs*.85:fs}px Inter,sans-serif`;
+    let mw=0;parts.forEach((t,i)=>{x.font=fnt(i);mw=Math.max(mw,x.measureText(t).width)});
+    const bw=mw+pad*2,bh=parts.length*lh+pad,bx=W-bw-fs*1.3,by=H-bh-fs*1.3;
+    x.globalAlpha=Math.min(1,o.op*1.7);x.fillStyle=o.col==='b'?'rgba(255,255,255,.78)':'rgba(6,34,46,.66)';
+    x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,fs*.45):x.rect(bx,by,bw,bh);x.fill();
+    x.globalAlpha=Math.min(1,o.op*2.2);x.fillStyle=o.col==='b'?'#000':'#fff';
+    parts.forEach((t,i)=>{x.font=fnt(i);x.fillText(t,bx+pad,by+pad/2+lh*(i+.5))});
+  }
+  x.restore();
+}
+
+/* ---------- sample image ---------- */
+function sample(){
+  const c=document.createElement('canvas');c.width=1600;c.height=1100;const x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,'#ffb68a');g.addColorStop(.55,'#ff7a6b');g.addColorStop(1,'#3a2a5e');x.fillStyle=g;x.fillRect(0,0,1600,1100);
+  x.fillStyle='#fff3d6';x.beginPath();x.arc(1080,520,120,0,7);x.fill();
+  const ridge=(y,a,col,f)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,1100);for(let i=0;i<=1600;i+=20)x.lineTo(i,y+Math.sin(i/f)*a+Math.sin(i/(f*.37))*a*.35);x.lineTo(1600,1100);x.fill()};
+  ridge(600,60,'#a85a7a',210);ridge(700,70,'#6e3d6f',170);ridge(820,55,'#3f2a58',140);ridge(930,35,'#1f1838',110);
+  g=x.createLinearGradient(0,980,0,1100);g.addColorStop(0,'#2b3f6b');g.addColorStop(1,'#14203d');x.fillStyle=g;x.fillRect(0,990,1600,110);
+  x.fillStyle='rgba(255,243,214,.5)';for(let i=0;i<9;i++)x.fillRect(1080-90+i*7-((i*37)%60),1005+i*10,120-i*9,3);
+  return c;
+}
+
+/* ---------- files ---------- */
+function loadImg(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok({img:i,url:u});i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u})}
+async function addFiles(list){
+  const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
+  if(st.files.length&&st.files[0].sample){st.files=[];$('#samplenote').hidden=true}
+  for(const f of fs){try{const {img,url}=await loadImg(f);st.files.push({name:f.name,src:img,thumb:url})}catch(e){setStatus(`Non riesco ad aprire ${f.name} (formato non supportato, es. HEIC).`,'warn')}}
+  st.sel=Math.max(0,st.files.length-fs.length);strip();preview();
+}
+function strip(){
+  $('#strip').innerHTML=st.files.map((f,i)=>`<button type="button" class="th" data-i="${i}" aria-current="${i===st.sel}"><img src="${esc(f.thumb)}" alt=""><span>${esc(f.name)}</span>${f.sample?'':`<span class="x" data-x="${i}" role="button" aria-label="Rimuovi ${esc(f.name)}">×</span>`}</button>`).join('')+
+  `<label class="add">+ Aggiungi immagini<input type="file" id="fi" accept="image/*" multiple hidden></label>`;
+  $('#go').textContent=`Crea ${st.files.length>1?st.files.length+' immagini protette':'immagine protetta'}`;
+}
+$('#strip').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(x){e.preventDefault();st.files.splice(+x.dataset.x,1);if(!st.files.length)useSample();st.sel=Math.min(st.sel,st.files.length-1);strip();preview();return}
+  const b=e.target.closest('.th');if(b){st.sel=+b.dataset.i;strip();preview()}
+});
+$('#strip').addEventListener('change',e=>{if(e.target.id==='fi')addFiles(e.target.files)});
+function dropOn(el,fn){
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');fn(e.dataTransfer.files)});
+}
+dropOn($('.stage'),addFiles);
+function useSample(){const c=sample();st.files=[{name:'esempio.jpg',src:c,thumb:c.toDataURL('image/jpeg',.6),sample:true}];$('#samplenote').hidden=false}
+
+/* ---------- preview ---------- */
+let tmr;
+function preview(){clearTimeout(tmr);tmr=setTimeout(()=>{
+  const f=st.files[st.sel];if(!f)return;const o=opts();
+  const c=render(f.src,o,'WM-0000-0000'),pv=$('#pv');pv.width=c.width;pv.height=c.height;pv.getContext('2d').drawImage(c,0,0);
+  $('#pvtag').textContent=`Anteprima · ${c.width} × ${c.height}`;
+},90)}
+function sync(){
+  const png=document.querySelector('[name=fmt]:checked').value==='png';$('#lsb').disabled=!png;
+  $('#opv').textContent=$('#op').value+'%';$('#szv').textContent=$('#sz').value+'%';
+}
+$('#form').addEventListener('input',()=>{sync();saveOpts();preview()});
+$('#form').addEventListener('change',()=>{sync();saveOpts();preview()});
+
+/* ---------- bytes helpers ---------- */
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const cat=(...a)=>{const n=a.reduce((s,b)=>s+b.length,0),o=new Uint8Array(n);let p=0;for(const b of a){o.set(b,p);p+=b.length}return o};
+const u32=v=>new Uint8Array([v>>>24,v>>>16&255,v>>>8&255,v&255]);
+const latin=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255);
+const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const pad2=n=>String(n).padStart(2,'0');
+
+/* steganography: frame = "WMK1" + len16 + payload + crc32, repeated over RGB LSBs */
+function embed(d,p){
+  const fr=cat(latin('WMK1'),new Uint8Array([p.length>>8,p.length&255]),p,u32(crc32(p))),N=fr.length*8;let bi=0;
+  for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++,bi++){const k=bi%N;d[i+c]=(d[i+c]&254)|((fr[k>>3]>>(7-(k&7)))&1)}
+}
+function extract(d){
+  const max=Math.min(Math.floor(d.length/4*3/8),80000),b=new Uint8Array(max);
+  for(let i=0,bi=0;i<d.length&&bi<max*8;i+=4)for(let c=0;c<3&&bi<max*8;c++,bi++)b[bi>>3]|=(d[i+c]&1)<<(7-(bi&7));
+  for(let i=0;i+10<max;i++)if(b[i]===87&&b[i+1]===77&&b[i+2]===75&&b[i+3]===49){
+    const n=b[i+4]<<8|b[i+5],e=i+6+n;if(e+4>max)continue;const p=b.subarray(i+6,e);
+    const c=(b[e]<<24|b[e+1]<<16|b[e+2]<<8|b[e+3])>>>0;if(c===crc32(p))return dec.decode(p);
+  }
+  return null;
+}
+async function pixels(blob){
+  const bm=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);
+  return {bm,data:x.getImageData(0,0,c.width,c.height)};
+}
+
+/* EXIF (TIFF) writer */
+function tiff(i0,i1){
+  const size=es=>es.reduce((s,[,e])=>s+(e&&e.b.length>4?e.b.length+(e.b.length&1):0),2+es.length*12+4);
+  const o1=8+size(i0),buf=new Uint8Array(o1+size(i1)),dv=new DataView(buf.buffer);
+  buf.set([73,73,42,0]);dv.setUint32(4,8,true);
+  const w=(es,off)=>{dv.setUint16(off,es.length,true);let data=off+2+es.length*12+4;
+    es.forEach(([tag,e],i)=>{const p=off+2+i*12;dv.setUint16(p,tag,true);
+      if(!e){dv.setUint16(p+2,4,true);dv.setUint32(p+4,1,true);dv.setUint32(p+8,o1,true);return}
+      dv.setUint16(p+2,e.t,true);dv.setUint32(p+4,e.b.length,true);
+      if(e.b.length<=4)buf.set(e.b,p+8);else{dv.setUint32(p+8,data,true);buf.set(e.b,data);data+=e.b.length+(e.b.length&1)}});
+    dv.setUint32(off+2+es.length*12,0,true)};
+  w(i0,8);w(i1,o1);return buf;
+}
+function exifFor(o,uid,payload,now){
+  const A=s=>({t:2,b:cat(enc.encode(s.replace(/·/g,'-').replace(/©/g,'(c)')),new Uint8Array(1))}),U=s=>{const b=new Uint8Array(s.length*2+2);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b[2*i]=c&255;b[2*i+1]=c>>8}return{t:1,b}};
+  const who=[nameOf(o),o.em&&`<${o.em}>`].filter(Boolean).join(' ');
+  const desc=['Immagine protetta',who&&`di ${who}`,o.nt].filter(Boolean).join(' · ');
+  const dt=`${now.getFullYear()}:${pad2(now.getMonth()+1)}:${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+  const copy=`© ${now.getFullYear()} ${who}`.trim();
+  return tiff([[0x010E,A(desc)],[0x0131,A('Watermark per slide')],[0x0132,A(dt)],[0x013B,A(who)],[0x8298,A(copy)],[0x8769,null],[0x9C9B,U(desc)],[0x9C9C,U(payload)],[0x9C9D,U(who)]],
+              [[0x9286,{t:7,b:cat(latin('ASCII\0\0\0'),enc.encode(payload))}],[0xA420,A(uid)]]);
+}
+const chunk=(t,d)=>{const td=cat(latin(t),d);return cat(u32(d.length),td,u32(crc32(td)))};
+const itxt=(k,v)=>chunk('iTXt',cat(latin(k),new Uint8Array(5),enc.encode(v)));
+function pngMeta(u,o,uid,payload,now,tf){
+  const who=[nameOf(o),o.em&&`<${o.em}>`].filter(Boolean).join(' ');
+  const add=[chunk('eXIf',tf),itxt('Author',who),itxt('Copyright',`© ${now.getFullYear()} ${who}`),itxt('Description',['Immagine protetta',o.nt].filter(Boolean).join(' · ')),itxt('Comment',payload),itxt('Software','Watermark per slide')];
+  return cat(u.subarray(0,33),...add,u.subarray(33));
+}
+function jpgMeta(u,tf,payload){
+  const a=cat(new Uint8Array([0xFF,0xE1]),new Uint8Array([(tf.length+8)>>8,(tf.length+8)&255]),latin('Exif\0\0'),tf);
+  const p=enc.encode(payload).subarray(0,60000),c=cat(new Uint8Array([0xFF,0xFE,(p.length+2)>>8,(p.length+2)&255]),p);
+  const pos=u[2]===0xFF&&u[3]===0xE0?4+(u[4]<<8|u[5]):2;
+  return cat(u.subarray(0,pos),a,c,u.subarray(pos));
+}
+
+/* ---------- export ---------- */
+async function makeId(o,fname){
+  const r=crypto.getRandomValues(new Uint8Array(16));let h=r;
+  try{h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode([o.fn,o.ln,o.em,o.nt,fname,Date.now(),hex(r)].join('|'))))}catch(e){}
+  const x=hex(h);return{uid:x.slice(0,32),id:`WM-${x.slice(0,4)}-${x.slice(4,8)}`.toUpperCase().replace('WM-','WM-')};
+}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function exportOne(f,o){
+  const now=new Date(),{uid,id}=await makeId(o,f.name);
+  const ds=`${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  const payload=`WM1;id=${id};nome=${nameOf(o)};email=${o.em};nota=${o.nt};data=${ds};file=${f.name};uid=${uid}`;
+  const c=render(f.src,o,id),x=c.getContext('2d'),png=o.fmt==='png',useL=png&&o.lsb;
+  if(useL){const im=x.getImageData(0,0,c.width,c.height);embed(im.data,enc.encode(payload));x.putImageData(im,0,0)}
+  let u=new Uint8Array(await (await toBlob(c,png?'image/png':'image/jpeg',.92)).arrayBuffer());
+  if(o.exif){const tf=exifFor(o,uid,payload,now);u=png?pngMeta(u,o,uid,payload,now,tf):jpgMeta(u,tf,payload)}
+  const blob=new Blob([u],{type:png?'image/png':'image/jpeg'});
+  let ok=null;if(useL){try{ok=extract((await pixels(blob)).data.data)===payload}catch(e){ok=false}}
+  const t=document.createElement('canvas');t.width=480;t.height=Math.round(480*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const base=f.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'immagine';
+  return{name:`${base}_protetta.${png?'png':'jpg'}`,blob,id,uid,ok,thumb:t.toDataURL('image/jpeg',.7),src:f.name,o,ds,w:c.width,h:c.height};
+}
+function setStatus(t,cls){const s=$('#status');s.textContent=t;s.className=cls||''}
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();const o=opts();
+  if(!nameOf(o)&&!o.em){setStatus('Scrivi almeno nome o email.','warn');return}
+  const go=$('#go');go.disabled=true;st.res=[];
+  try{
+    for(let i=0;i<st.files.length;i++){setStatus(`Elaboro ${i+1} di ${st.files.length}…`);st.res.push(await exportOne(st.files[i],o))}
+    setStatus(`Fatto: ${st.res.length} ${st.res.length>1?'immagini pronte':'immagine pronta'}.`,'ok');cards();
+    $('#out').hidden=false;$('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  }catch(err){setStatus('Qualcosa è andato storto durante l\'elaborazione. Riprova con meno immagini o risoluzione più bassa.','warn')}
+  go.disabled=false;
+});
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
+function cards(){
+  $('#cards').innerHTML=st.res.map((r,i)=>`<div class="card"><img src="${r.thumb}" alt="Anteprima di ${esc(r.name)}"><div class="b">
+    <span class="nm">${esc(r.name)}</span><span class="mono">${esc(r.id)} · ${r.w}×${r.h} · ${kb(r.blob.size)}</span>
+    ${r.ok===true?'<span class="ok">Firma nascosta verificata</span>':r.ok===false?'<span class="warn">Firma nei pixel non verificabile in questo browser</span>':'<span class="note">Senza firma nei pixel (JPG)</span>'}
+    <button class="btn sm ghost" type="button" data-dl="${i}">Scarica</button></div></div>`).join('');
+}
+
+/* ---------- downloads ---------- */
+const dlP=window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const timeout=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+async function save(name,data){
+  const d=await Promise.race([dlP,timeout(3000)]);
+  if(d){try{await d.save({filename:name,data});return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){setStatus('Attendi un attimo e riprova.','warn');return}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b){const r=st.res[+b.dataset.dl];save(r.name,r.blob)}});
+function csv(){
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const rows=[['file','originale','id','id_univoco','nome','email','nota','data','formato'],...st.res.map(r=>[r.name,r.src,r.id,r.uid,nameOf(r.o),r.o.em,r.o.nt,r.ds,r.o.fmt])];
+  return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+}
+$('#csv').addEventListener('click',()=>save('registro_watermark.csv',csv()));
+$('#zip').addEventListener('click',async()=>{
+  if(!window.JSZip){setStatus('Lo zip non è disponibile: scarica le immagini una per una.','warn');return}
+  const z=new JSZip(),seen={};
+  for(const r of st.res){let n=r.name;if(seen[n])n=n.replace(/(\.\w+)$/,`_${++seen[n]}$1`);else seen[n]=1;z.file(n,r.blob)}
+  z.file('registro_watermark.csv',csv());
+  setStatus('Preparo lo zip…');const b=await z.generateAsync({type:'blob',compression:'STORE'});setStatus('');
+  save('immagini_protette.zip',b);
+});
+
+/* ---------- verify ---------- */
+const TAGS={0x010E:'Descrizione',0x0131:'Software',0x0132:'Data',0x013B:'Autore',0x8298:'Copyright',0x9C9B:'Titolo (Windows)',0x9C9C:'Commento (Windows)',0x9C9D:'Autore (Windows)',0x9286:'Commento utente',0xA420:'ID univoco',0x010F:'Marca fotocamera',0x0110:'Modello fotocamera'};
+function readTiff(b,out){
+  const le=b[0]===73,dv=new DataView(b.buffer,b.byteOffset,b.byteLength),g16=p=>dv.getUint16(p,le),g32=p=>dv.getUint32(p,le),SZ=[0,1,1,2,4,8,1,1,2,4,8,4,8];
+  const rd=(off,depth)=>{if(depth>2||off+2>b.length)return;const n=g16(off);
+    for(let i=0;i<n;i++){const p=off+2+i*12;if(p+12>b.length)break;const tag=g16(p),ty=g16(p+2),cnt=g32(p+4),sz=cnt*(SZ[ty]||1),vo=sz<=4?p+8:g32(p+8);
+      if(tag===0x8769){rd(g32(p+8),depth+1);continue}if(!TAGS[tag]||vo+sz>b.length)continue;let v=b.subarray(vo,vo+sz);
+      if(tag>=0x9C9B&&tag<=0x9C9F)v=new TextDecoder('utf-16le').decode(v);else if(tag===0x9286)v=dec.decode(v.subarray(8));else if(ty===2)v=dec.decode(v);else continue;
+      v=v.replace(/\0+$/,'');if(v)out.push(['EXIF · '+TAGS[tag],v])}};
+  try{rd(g32(4),0)}catch(e){}
+}
+function readMeta(u){
+  const out=[];
+  if(u[0]===0x89&&u[1]===0x50){let p=8;while(p+8<u.length){const n=(u[p]<<24|u[p+1]<<16|u[p+2]<<8|u[p+3])>>>0,t=String.fromCharCode(...u.subarray(p+4,p+8)),d=u.subarray(p+8,p+8+n);
+    if(t==='eXIf')readTiff(d,out);
+    else if(t==='tEXt'){const z=d.indexOf(0);out.push(['PNG · '+String.fromCharCode(...d.subarray(0,z)),String.fromCharCode(...d.subarray(z+1))])}
+    else if(t==='iTXt'){const z=d.indexOf(0);let q=z+3;q=d.indexOf(0,q)+1;q=d.indexOf(0,q)+1;if(d[z+1]===0)out.push(['PNG · '+String.fromCharCode(...d.subarray(0,z)),dec.decode(d.subarray(q))])}
+    if(t==='IEND')break;p+=12+n}}
+  else if(u[0]===0xFF&&u[1]===0xD8){let p=2;while(p+4<u.length&&u[p]===0xFF){const m=u[p+1];if(m===0xDA||m===0xD9)break;const n=u[p+2]<<8|u[p+3],s=u.subarray(p+4,p+2+n);
+    if(m===0xE1&&dec.decode(s.subarray(0,4))==='Exif')readTiff(s.subarray(6),out);if(m===0xFE)out.push(['JPG · Commento',dec.decode(s)]);p+=2+n}}
+  return out;
+}
+function reveal(bm){
+  const s=Math.min(1,2400/bm.width),W=Math.round(bm.width*s),H=Math.round(bm.height*s);
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.id='rv';const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,W,H);
+  const im=x.getImageData(0,0,W,H),d=im.data,L=new Float32Array(W*H),I=new Uint32Array((W+1)*(H+1));
+  for(let i=0;i<W*H;i++)L[i]=(d[i*4]*2+d[i*4+1]*5+d[i*4+2])/8;
+  for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=L[y*W+xx]|0;I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+r}}
+  const R=Math.max(3,Math.round(5*W/1920));
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+    const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0)),v=Math.max(0,Math.min(255,128+(L[y*W+xx]-m)*9)),i=(y*W+xx)*4;
+    d[i]=d[i+1]=d[i+2]=v}
+  x.putImageData(im,0,0);return c;
+}
+async function inspect(file){
+  const box=$('#vres');box.innerHTML='<p class="note">Analizzo…</p>';
+  try{
+    const u=new Uint8Array(await file.arrayBuffer()),meta=readMeta(u),{bm,data}=await pixels(file),hid=extract(data.data);
+    const kv=s=>Object.fromEntries(s.split(';').slice(1).map(p=>{const i=p.indexOf('=');return[p.slice(0,i),p.slice(i+1)]}));
+    const src=hid||(meta.find(m=>/WM1;/.test(m[1]))||[])[1],f=src?kv(src.slice(src.indexOf('WM1;'))):null;
+    const lbl={id:'ID',nome:'Nome',email:'Email',nota:'Nota',data:'Creata il',file:'File originale',uid:'ID univoco'};
+    let h=`<div class="verdict ${f?'found':''}"><h3>${f?'Immagine firmata':'Nessuna firma leggibile nei dati'}</h3>`;
+    h+=f?`<table class="kv">${Object.entries(f).filter(([k,v])=>v&&lbl[k]).map(([k,v])=>`<tr><td>${lbl[k]}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:'<p class="note">L\'immagine può essere stata ricompressa o ripresa con uno screenshot: controlla la firma semi-invisibile qui sotto.</p>';
+    h+=`<p class="note" style="margin-top:8px">Firma nei pixel: ${hid?'<span class="ok">trovata e integra</span>':'non presente'} · Metadati: ${meta.length?`<span class="ok">${meta.length} campi</span>`:'nessuno'}</p></div>`;
+    h+=`<h3 style="margin-top:22px">Firma semi-invisibile</h3><p class="note">Contrasto locale amplificato: cerca righe di testo minuscolo inclinate con ID ed email. Scorri l'immagine, è a grandezza reale.</p><div class="sc" id="rvbox"></div>`;
+    if(meta.length)h+=`<h3 style="margin-top:22px">Metadati nel file</h3><div class="sc"><table class="kv">${meta.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+    box.innerHTML=h;$('#rvbox').append(reveal(bm));
+  }catch(e){box.innerHTML='<p class="warn">Non riesco a leggere questo file come immagine.</p>'}
+}
+$('#fi2').addEventListener('change',e=>{if(e.target.files[0])inspect(e.target.files[0])});
+dropOn($('#drop2'),fs=>{if(fs[0])inspect(fs[0])});
+
+/* ---------- tabs ---------- */
+function tab(v){$('#tabP').setAttribute('aria-selected',v==='p');$('#tabV').setAttribute('aria-selected',v==='v');$('#vP').hidden=v!=='p';$('#vV').hidden=v!=='v'}
+$('#tabP').onclick=()=>{tab('p');history.replaceState(null,'','#')};$('#tabV').onclick=()=>{tab('v');location.hash='verifica'};
+const route=()=>tab(location.hash==='#verifica'?'v':'p');addEventListener('hashchange',route);route();
+
+/* ---------- start ---------- */
+useSample();sync();strip();preview();
+if(document.fonts)document.fonts.ready.then(preview);
+}
+</script>
+
+</body>
+</html>
