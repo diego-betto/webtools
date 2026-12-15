@@ -7,9 +7,9 @@
 .dbh a:hover{color:var(--dbh-pink)}
 .dbh a:focus-visible{outline:3px solid var(--dbh-pink);outline-offset:2px}
 .dbh-home b{color:var(--dbh-pink);font-weight:700}
-.dbh-home{gap:10px}
-.dbh-home .arr{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;border:1.5px solid var(--dbh-line);border-radius:10px;color:var(--dbh-ink);transition:transform .15s,border-color .15s,color .15s}
-.dbh-home .arr svg{width:20px;height:20px}
+.dbh-home{gap:12px}
+.dbh-home .arr{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border:2px solid var(--dbh-ink);border-radius:10px;color:var(--dbh-ink);transition:transform .15s,border-color .15s,color .15s}
+.dbh-home .arr svg{display:block;width:24px;height:24px}
 .dbh-home:hover .arr{transform:translateX(-3px);border-color:var(--dbh-pink);color:var(--dbh-pink)}
 .dbh-me{display:flex;align-items:center;gap:14px}
 .dbh-me span{color:var(--dbh-soft)}
